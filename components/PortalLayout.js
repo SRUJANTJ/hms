@@ -49,6 +49,14 @@ const THEMES = {
   },
 };
 
+// "hotom32305@primetor.com" is 23 characters - anything longer gets "..."
+const MAX_CHARS = 23;
+
+function truncateText(text, max = MAX_CHARS) {
+  if (!text) return '';
+  return text.length > max ? `${text.slice(0, max)}...` : text;
+}
+
 /*
   Hoisted OUTSIDE PortalLayout on purpose.
 
@@ -67,6 +75,13 @@ const THEMES = {
   now correctly diff/update it instead of tearing it down each time.
 */
 function Sidebar({ mobile = false, role, theme, links, router, user, closeMobileMenu, handleLogout, isLoggingOut }) {
+  const fullName = user?.name || 'User';
+  const fullEmail = user?.email || '';
+
+  const nameTruncated = fullName.length > MAX_CHARS;
+  const emailTruncated = fullEmail.length > MAX_CHARS;
+  const showTooltip = nameTruncated || emailTruncated;
+
   return (
     <div className="flex h-full flex-col">
       <div className="flex items-start justify-between border-b border-white/10 px-5 py-5">
@@ -133,7 +148,8 @@ function Sidebar({ mobile = false, role, theme, links, router, user, closeMobile
       </nav>
 
       <div className="border-t border-white/10 p-3">
-        <div className="flex items-center gap-2 px-2 py-2">
+        {/* User info - hover shows full name & email if they were shortened */}
+        <div className="group relative flex items-center gap-2 px-2 py-2">
           <div className="flex h-8 w-8 shrink-0 items-center justify-center overflow-hidden rounded-full bg-white/20 text-xs font-semibold">
             {user?.image ? (
               // eslint-disable-next-line @next/next/no-img-element
@@ -143,19 +159,34 @@ function Sidebar({ mobile = false, role, theme, links, router, user, closeMobile
                 className="h-full w-full object-cover"
               />
             ) : (
-              (user?.name || '?').charAt(0).toUpperCase()
+              fullName.charAt(0).toUpperCase()
             )}
           </div>
 
-          <div className="min-w-0 flex-1">
-            <p className="truncate text-sm font-medium text-white">
-              {user?.name || 'User'}
+          <div className="min-w-0 flex-1 cursor-default">
+            <p className="whitespace-nowrap text-sm font-medium text-white">
+              {truncateText(fullName)}
             </p>
 
-            <p className="truncate text-xs text-white/50">
-              {user?.email || ''}
+            <p className="whitespace-nowrap text-xs text-white/50">
+              {truncateText(fullEmail)}
             </p>
           </div>
+
+          {/* Hover tooltip with the complete name & email */}
+          {showTooltip && (
+            <div
+              role="tooltip"
+              className="pointer-events-none absolute bottom-full left-2 z-50 mb-1 w-max max-w-[16rem] rounded-lg bg-black px-3 py-2 text-white opacity-0 shadow-xl transition-opacity duration-150 group-hover:opacity-100"
+            >
+              <p className="break-all text-sm font-medium">{fullName}</p>
+              {fullEmail && (
+                <p className="mt-0.5 break-all text-xs text-white/70">
+                  {fullEmail}
+                </p>
+              )}
+            </div>
+          )}
         </div>
 
         <button
