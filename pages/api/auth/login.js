@@ -18,7 +18,13 @@ export default async function handler(req, res) {
     return res.status(400).json({ error: "Invalid role" });
   }
 
-  const identifier = loginIdentifier(req, email, role);
+  // Staff (security, housekeeping, electrician...) sign in through the
+  // WARDEN login page. So the "warden" portal accepts both account
+  // types; admin and student portals stay strictly one role each.
+  const portal = role === "staff" ? "warden" : role;
+  const allowedDbRoles = portal === "warden" ? ["warden", "staff"] : [portal];
+
+  const identifier = loginIdentifier(req, email, portal);
 
   try {
     const rateLimit = await checkLoginRateLimit(identifier);
@@ -31,8 +37,8 @@ export default async function handler(req, res) {
     }
 
     const result = await query(
-      "SELECT id, name, email, password_hash, role, image, is_active FROM users WHERE email = $1 AND role = $2",
-      [email.toLowerCase().trim(), role]
+      "SELECT id, name, email, password_hash, role, image, is_active FROM users WHERE email = $1 AND role = ANY($2::text[])",
+      [String(email).toLowerCase().trim(), allowedDbRoles]
     );
 
     if (result.rowCount === 0) {

@@ -1,6 +1,6 @@
 import { useEffect, useMemo, useState } from 'react';
 import PortalLayout from '@/components/PortalLayout';
-import { WARDEN_LINKS } from '@/components/navLinks';
+import { wardenLinksFor } from '@/components/navLinks';
 import { Badge, FullscreenLoader } from '@/components/ui';
 import { useAuthGuard, apiFetch } from '@/lib/useAuthGuard';
 import { useToast } from '@/components/Toast';
@@ -14,7 +14,8 @@ const LEAVE_STATUSES = [
 export default function WardenLeave() {
   const { user, loading } = useAuthGuard(
     ['warden'],
-    '/warden/login'
+    '/warden/login',
+    'leave'
   );
   const toast = useToast();
 
@@ -357,7 +358,7 @@ export default function WardenLeave() {
     <PortalLayout
       role="warden"
       user={user}
-      links={WARDEN_LINKS}
+      links={wardenLinksFor(user)}
       title="Leave Requests"
     >
       <div className="space-y-5">

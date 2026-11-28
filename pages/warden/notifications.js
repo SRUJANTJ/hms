@@ -1,12 +1,12 @@
 import { useEffect, useState } from "react";
 import PortalLayout from "@/components/PortalLayout";
-import { WARDEN_LINKS } from "@/components/navLinks";
+import { wardenLinksFor } from "@/components/navLinks";
 import { Badge, FullscreenLoader } from "@/components/ui";
 import { useAuthGuard, apiFetch } from "@/lib/useAuthGuard";
 import { useToast } from "@/components/Toast";
 
 export default function WardenNotifications() {
-  const { user, loading } = useAuthGuard(["warden"], "/warden/login");
+  const { user, loading } = useAuthGuard(["warden", "staff"], "/warden/login", "notifications");
   const toast = useToast();
   const [list, setList] = useState([]);
   const [form, setForm] = useState({ title: "", message: "", audience: "Students" });
@@ -31,8 +31,9 @@ export default function WardenNotifications() {
   }
 
   return (
-    <PortalLayout role="warden" user={user} links={WARDEN_LINKS} title="Notifications">
+    <PortalLayout role="warden" user={user} links={wardenLinksFor(user)} title="Notifications">
       <div className="grid grid-cols-1 lg:grid-cols-3 gap-6">
+        {user.role !== "staff" && (
         <div className="card lg:col-span-1 h-fit">
           <h3 className="font-semibold text-gray-700 mb-3">New Announcement</h3>
           <form onSubmit={send} className="space-y-3">
@@ -42,7 +43,8 @@ export default function WardenNotifications() {
             <button className="btn bg-emerald-600 text-white hover:bg-emerald-700 w-full" disabled={sending}>{sending ? "Sending..." : "Publish"}</button>
           </form>
         </div>
-        <div className="lg:col-span-2 space-y-3">
+        )}
+        <div className={`${user.role === "staff" ? "lg:col-span-3" : "lg:col-span-2"} space-y-3`}>
           {list.map((n) => (
             <div key={n.id} className="card">
               <div className="flex items-center justify-between">

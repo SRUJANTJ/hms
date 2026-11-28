@@ -1,6 +1,6 @@
 import { useEffect, useMemo, useState } from 'react';
 import PortalLayout from '@/components/PortalLayout';
-import { WARDEN_LINKS } from '@/components/navLinks';
+import { wardenLinksFor } from '@/components/navLinks';
 import { FullscreenLoader } from '@/components/ui';
 import { useAuthGuard, apiFetch } from '@/lib/useAuthGuard';
 import { useToast } from '@/components/Toast';
@@ -12,7 +12,8 @@ const STATUSES = ['Present', 'Absent', 'Leave'];
 export default function WardenAttendance() {
   const { user, loading } = useAuthGuard(
     ['warden'],
-    '/warden/login'
+    '/warden/login',
+    'attendance'
   );
   const toast = useToast();
 
@@ -384,7 +385,7 @@ export default function WardenAttendance() {
     <PortalLayout
       role="warden"
       user={user}
-      links={WARDEN_LINKS}
+      links={wardenLinksFor(user)}
       title="Attendance"
     >
       <div className="space-y-5">

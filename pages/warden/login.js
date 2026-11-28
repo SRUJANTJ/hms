@@ -32,7 +32,7 @@ export default function WardenLogin() {
   return (
     <div className="min-h-screen flex items-center justify-center bg-gradient-to-br from-emerald-600 to-emerald-800 px-4">
       <div className="bg-white rounded-2xl shadow-xl w-full max-w-sm p-8">
-        <h1 className="text-2xl font-bold text-gray-800 mb-1">Warden Login</h1>
+        <h1 className="text-2xl font-bold text-gray-800 mb-1">Warden</h1>
         <p className="text-sm text-gray-500 mb-6">Hostel Management System</p>
 
         <form onSubmit={handleSubmit} className="space-y-4">
@@ -56,12 +56,8 @@ export default function WardenLogin() {
               onChange={(e) => setPassword(e.target.value)}
             />
           </div>
-  <span>
-            hotom32305@primetor.com<br />
-            123
-
-
-          </span>
+          <h1>hotom32305@primetor.com<br/>
+123</h1>
           {error && <p className="text-sm text-red-600">{error}</p>}
 
           <button type="submit" disabled={loading} className="btn bg-emerald-600 text-white hover:bg-emerald-700 w-full">

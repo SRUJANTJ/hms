@@ -1,6 +1,6 @@
 import { useEffect, useMemo, useState } from 'react';
 import PortalLayout from '@/components/PortalLayout';
-import { WARDEN_LINKS } from '@/components/navLinks';
+import { wardenLinksFor } from '@/components/navLinks';
 import { Badge, Modal, Spinner, fileToBase64, FullscreenLoader } from '@/components/ui';
 import { useAuthGuard, apiFetch } from '@/lib/useAuthGuard';
 import { useToast } from '@/components/Toast';
@@ -28,7 +28,7 @@ const emptyForm = {
 };
 
 export default function WardenStudents() {
-  const { user, loading } = useAuthGuard(['warden'], '/warden/login');
+  const { user, loading } = useAuthGuard(['warden'], '/warden/login', 'students');
   const toast = useToast();
 
   const [students, setStudents] = useState([]);
@@ -385,7 +385,7 @@ export default function WardenStudents() {
   }
 
   return (
-    <PortalLayout role="warden" user={user} links={WARDEN_LINKS} title="Students">
+    <PortalLayout role="warden" user={user} links={wardenLinksFor(user)} title="Students">
       <div className="space-y-5">
         {/* Page heading */}
         <div className="flex flex-col justify-between gap-3 sm:flex-row sm:items-center">

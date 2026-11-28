@@ -1,9 +1,16 @@
 import bcrypt from "bcryptjs";
 import { withAuth } from "@/lib/auth";
 import { query, getPool } from "@/lib/db";
+import { getAccessContext, inScope } from "@/lib/hostelAccess";
 
 async function handler(req, res) {
+  const ctx = await getAccessContext(req.user.id);
+  if (!ctx) return res.status(401).json({ error: "Account is inactive or no longer exists" });
+
   if (req.method === "GET") {
+    // Full student list (with contact + guardian details) is admin-only.
+    // Wardens list their own block's students via /api/warden/students.
+    if (!ctx.isAdmin) return res.status(403).json({ error: "Not authorized" });
    const result = await query(
   `SELECT
     s.*,
@@ -80,6 +87,12 @@ let finalHostelName = null;
 
         finalHostelId = room.hostel_id;
         finalHostelName = room.hostel_name;
+      }
+
+      // A warden can only add students into their own assigned block(s).
+      if (!ctx.isAdmin && !inScope(ctx, finalHostelId)) {
+        await client.query("ROLLBACK");
+        return res.status(403).json({ error: "You can only add students to your assigned hostel block(s)" });
       }
 
       const hash = await bcrypt.hash(password, 10);

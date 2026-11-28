@@ -1,6 +1,7 @@
 import bcrypt from "bcryptjs";
 import { withAuth } from "@/lib/auth";
 import { getPool } from "@/lib/db";
+import { getAccessContext, inScope } from "@/lib/hostelAccess";
 
 // Body: { rows: [ { name, email, password, phone, roll_number, course,
 //                    year, gender, dob, address, guardian_name,
@@ -13,6 +14,9 @@ import { getPool } from "@/lib/db";
 // show exactly what happened.
 async function handler(req, res) {
   if (req.method !== "POST") return res.status(405).end();
+
+  const ctx = await getAccessContext(req.user.id);
+  if (!ctx) return res.status(401).json({ error: "Account is inactive or no longer exists" });
 
   const rows = Array.isArray(req.body?.rows) ? req.body.rows : [];
 
@@ -92,6 +96,11 @@ async function handler(req, res) {
 
         room_id = room.id;
         hostel_id = room.hostel_id;
+      }
+
+      // A warden can only import students into their own block(s).
+      if (!ctx.isAdmin && !inScope(ctx, hostel_id)) {
+        throw new Error("You can only add students to rooms in your assigned hostel block(s)");
       }
 
       const hash = await bcrypt.hash(password, 10);

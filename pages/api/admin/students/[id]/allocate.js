@@ -1,5 +1,6 @@
 import { withAuth } from "@/lib/auth";
 import { getPool } from "@/lib/db";
+import { getAccessContext, inScope } from "@/lib/hostelAccess";
 
 // Body: { room_id }  -> allocate/transfer to a new room
 // Body: { checkout: true } -> vacate current room + mark student CheckedOut
@@ -8,13 +9,21 @@ async function handler(req, res) {
   const { id } = req.query;
   const { room_id, checkout } = req.body || {};
 
+  const ctx = await getAccessContext(req.user.id);
+  if (!ctx) return res.status(401).json({ error: "Account is inactive or no longer exists" });
+
   const pool = getPool();
   const client = await pool.connect();
   try {
     await client.query("BEGIN");
 
-    const studentResult = await client.query("SELECT room_id FROM students WHERE id = $1 FOR UPDATE", [id]);
+    const studentResult = await client.query("SELECT room_id, hostel_id FROM students WHERE id = $1 FOR UPDATE", [id]);
     if (studentResult.rowCount === 0) {
+      await client.query("ROLLBACK");
+      return res.status(404).json({ error: "Student not found" });
+    }
+    // A warden can only manage students who live in their own block(s).
+    if (!inScope(ctx, studentResult.rows[0].hostel_id)) {
       await client.query("ROLLBACK");
       return res.status(404).json({ error: "Student not found" });
     }
@@ -61,6 +70,11 @@ async function handler(req, res) {
       return res.status(404).json({ error: "Room not found" });
     }
     const room = roomResult.rows[0];
+    // ...and can only move them into rooms of their own block(s).
+    if (!inScope(ctx, room.hostel_id)) {
+      await client.query("ROLLBACK");
+      return res.status(403).json({ error: "That room is not in your assigned hostel block(s)" });
+    }
     if (room.occupied >= room.capacity) {
       await client.query("ROLLBACK");
       return res.status(400).json({ error: "Room is already full" });

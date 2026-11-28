@@ -1,12 +1,12 @@
 import { useEffect, useState } from "react";
 import PortalLayout from "@/components/PortalLayout";
-import { WARDEN_LINKS } from "@/components/navLinks";
+import { wardenLinksFor } from "@/components/navLinks";
 import { Badge, FullscreenLoader } from "@/components/ui";
 import { useAuthGuard, apiFetch } from "@/lib/useAuthGuard";
 import { useToast } from "@/components/Toast";
 
 export default function WardenComplaints() {
-  const { user, loading } = useAuthGuard(["warden"], "/warden/login");
+  const { user, loading } = useAuthGuard(["warden", "staff"], "/warden/login", "complaints");
   const toast = useToast();
   const [complaints, setComplaints] = useState([]);
   const [filter, setFilter] = useState("All");
@@ -30,9 +30,9 @@ export default function WardenComplaints() {
   const filtered = filter === "All" ? complaints : complaints.filter((c) => c.status === filter);
 
   return (
-    <PortalLayout role="warden" user={user} links={WARDEN_LINKS} title="Complaints">
+    <PortalLayout role="warden" user={user} links={wardenLinksFor(user)} title={user.role === "staff" ? "Assigned Jobs" : "Complaints"}>
       <div className="flex gap-2 mb-4">
-        {["All", "Open", "InProgress", "Resolved", "Rejected"].map((s) => (
+        {(user.role === "staff" ? ["All", "Open", "InProgress", "Resolved"] : ["All", "Open", "InProgress", "Resolved", "Rejected"]).map((s) => (
           <button key={s} onClick={() => setFilter(s)} className={`btn text-xs ${filter === s ? "bg-emerald-700 text-white" : "btn-outline"}`}>{s}</button>
         ))}
       </div>
@@ -49,13 +49,13 @@ export default function WardenComplaints() {
               <Badge color={c.status === "Resolved" ? "green" : c.status === "Rejected" ? "red" : c.status === "InProgress" ? "blue" : "amber"}>{c.status}</Badge>
             </div>
             <div className="flex gap-2 mt-3 flex-wrap">
-              {["Open", "InProgress", "Resolved", "Rejected"].map((s) => (
+              {(user.role === "staff" ? ["InProgress", "Resolved"] : ["Open", "InProgress", "Resolved", "Rejected"]).map((s) => (
                 <button key={s} onClick={() => updateStatus(c, s)} className={`btn text-xs py-1 ${c.status === s ? "bg-gray-800 text-white" : "btn-outline"}`}>{s}</button>
               ))}
             </div>
           </div>
         ))}
-        {filtered.length === 0 && <p className="text-center text-gray-400 py-10">No complaints.</p>}
+        {filtered.length === 0 && <p className="text-center text-gray-400 py-10">{user.role === "staff" ? "No jobs assigned to you." : "No complaints."}</p>}
       </div>
     </PortalLayout>
   );

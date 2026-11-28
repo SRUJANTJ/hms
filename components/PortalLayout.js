@@ -28,6 +28,7 @@ const NAV_ICONS = {
   'Staff & Wardens': UserCog,
   Notifications: Bell,
   'My Profile': UserCircle,
+  'Assigned Jobs': MessageSquareWarning,
   'Master Access': Database,
 };
 
@@ -93,7 +94,7 @@ function Sidebar({ mobile = false, role, theme, links, router, user, closeMobile
           <p
             className={`text-xs uppercase tracking-wide ${theme.accent}`}
           >
-            {role} panel
+            {user?.role === 'staff' ? user?.designation || 'staff' : role} panel
           </p>
         </div>
 
@@ -167,6 +168,18 @@ function Sidebar({ mobile = false, role, theme, links, router, user, closeMobile
             <p className="whitespace-nowrap text-sm font-medium text-white">
               {truncateText(fullName)}
             </p>
+
+            {user?.role === 'staff' && user?.designation && (
+              <p className="whitespace-nowrap text-xs font-medium uppercase tracking-wide text-white/80">
+                {user.designation}
+              </p>
+            )}
+
+            {user?.role === 'staff' && user?.designation && (
+              <p className="whitespace-nowrap text-xs font-semibold text-white/80">
+                {user.designation}
+              </p>
+            )}
 
             <p className="whitespace-nowrap text-xs text-white/50">
               {truncateText(fullEmail)}
